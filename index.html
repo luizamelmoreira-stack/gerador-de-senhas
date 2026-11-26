@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de Senhas</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #111827, #312e81);
+      color: white;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 450px;
+      padding: 30px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      text-align: center;
+      margin-top: 0;
+      color: #c4b5fd;
+    }
+
+    .descricao {
+      text-align: center;
+      color: #d1d5db;
+      margin-bottom: 25px;
+    }
+
+    .senha {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .senha input {
+      width: 100%;
+      min-width: 0;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      background: #f9fafb;
+      color: #111827;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.03);
+    }
+
+    .copiar {
+      background: #8b5cf6;
+      color: white;
+    }
+
+    .gerar {
+      width: 100%;
+      margin-top: 20px;
+      background: #a78bfa;
+      color: #111827;
+    }
+
+    .opcoes {
+      margin-top: 20px;
+    }
+
+    .opcoes label {
+      display: block;
+      margin: 12px 0;
+      color: #e5e7eb;
+    }
+
+    input[type="checkbox"] {
+      accent-color: #a78bfa;
+      margin-right: 8px;
+    }
+
+    .tamanho {
+      margin-top: 20px;
+    }
+
+    .tamanho input {
+      width: 100%;
+      margin-top: 10px;
+      accent-color: #a78bfa;
+    }
+
+    .forca {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+
+    #mensagem {
+      min-height: 20px;
+      margin-top: 15px;
+      text-align: center;
+      color: #c4b5fd;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>Gerador de Senhas</h1>
+
+    <p class="descricao">
+      Crie senhas aleatórias e personalize suas opções.
+    </p>
+
+    <div class="senha">
+      <input
+        type="text"
+        id="senha"
+        placeholder="Sua senha aparecerá aqui"
+        readonly
+      >
+
+      <button class="copiar" onclick="copiarSenha()">
+        Copiar
+      </button>
+    </div>
+
+    <div class="tamanho">
+      <label for="tamanho">
+        Tamanho da senha: <strong id="valorTamanho">16</strong>
+      </label>
+
+      <input
+        type="range"
+        id="tamanho"
+        min="4"
+        max="64"
+        value="16"
+        oninput="atualizarTamanho()"
+      >
+    </div>
+
+    <div class="opcoes">
+      <label>
+        <input type="checkbox" id="maiusculas" checked>
+        Letras maiúsculas (A-Z)
+      </label>
+
+      <label>
+        <input type="checkbox" id="minusculas" checked>
+        Letras minúsculas (a-z)
+      </label>
+
+      <label>
+        <input type="checkbox" id="numeros" checked>
+        Números (0-9)
+      </label>
+
+      <label>
+        <input type="checkbox" id="simbolos" checked>
+        Símbolos (!@#$...)
+      </label>
+    </div>
+
+    <button class="gerar" onclick="gerarSenha()">
+      Gerar senha
+    </button>
+
+    <div class="forca">
+      <p>Força da senha:</p>
+      <strong id="forca">Ainda não gerada</strong>
+    </div>
+
+    <p id="mensagem"></p>
+  </main>
+
+  <script>
+    function atualizarTamanho() {
+      const tamanho = document.getElementById("tamanho").value;
+      document.getElementById("valorTamanho").textContent = tamanho;
+    }
+
+    function numeroAleatorio(maximo) {
+      const valores = new Uint32Array(1);
+      const limite = Math.floor(4294967296 / maximo) * maximo;
+
+      do {
+        crypto.getRandomValues(valores);
+      } while (valores[0] >= limite);
+
+      return valores[0] % maximo;
+    }
+
+    function gerarSenha() {
+      const tamanho = Number(document.getElementById("tamanho").value);
+
+      const grupos = [];
+
+      if (document.getElementById("maiusculas").checked) {
+        grupos.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+      }
+
+      if (document.getElementById("minusculas").checked) {
+        grupos.push("abcdefghijklmnopqrstuvwxyz");
+      }
+
+      if (document.getElementById("numeros").checked) {
+        grupos.push("0123456789");
+      }
+
+      if (document.getElementById("simbolos").checked) {
+        grupos.push("!@#$%&*()-_=+[]{};:,.?");
+      }
+
+      if (grupos.length === 0) {
+        document.getElementById("mensagem").textContent =
+          "Selecione pelo menos uma opção.";
+        return;
+      }
+
+      let caracteres = grupos.join("");
+      let senha = [];
+
+      // Garante pelo menos um caractere de cada grupo escolhido
+      for (const grupo of grupos) {
+        senha.push(grupo[numeroAleatorio(grupo.length)]);
+      }
+
+      // Completa a senha até o tamanho selecionado
+      while (senha.length < tamanho) {
+        senha.push(caracteres[numeroAleatorio(caracteres.length)]);
+      }
+
+      // Embaralha os caracteres
+      for (let i = senha.length - 1; i > 0; i--) {
+        const j = numeroAleatorio(i + 1);
+        [senha[i], senha[j]] = [senha[j], senha[i]];
+      }
+
+      const resultado = senha.join("");
+
+      document.getElementById("senha").value = resultado;
+      document.getElementById("mensagem").textContent =
+        "Senha gerada com sucesso!";
+
+      analisarForca(tamanho, caracteres.length);
+    }
+
+    function analisarForca(tamanho, quantidadeCaracteres) {
+      const entropia = tamanho * Math.log2(quantidadeCaracteres);
+
+      let resultado;
+
+      if (entropia < 40) {
+        resultado = "Fraca";
+      } else if (entropia < 60) {
+        resultado = "Média";
+      } else if (entropia < 80) {
+        resultado = "Forte";
+      } else {
+        resultado = "Muito forte";
+      }
+
+      document.getElementById("forca").textContent =
+        resultado + " (" + Math.round(entropia) + " bits)";
+    }
+
+    async function copiarSenha() {
+      const campo = document.getElementById("senha");
+      const mensagem = document.getElementById("mensagem");
+
+      if (!campo.value) {
+        mensagem.textContent = "Gere uma senha primeiro.";
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(campo.value);
+        mensagem.textContent = "Senha copiada!";
+      } catch (erro) {
+        campo.select();
+        document.execCommand("copy");
+        mensagem.textContent = "Senha copiada!";
+      }
+    }
+  </script>
+</body>
+</html>
